@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz · Démonstratifs & Interrogatifs · Santé A2-B1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#0b1929;color:#e2eaf7;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+:root{--bg:#0b1929;--surface:#112236;--card:#162d45;--accent:#00b4d8;--accent2:#0077b6;--correct:#00c47a;--wrong:#e63946;--warn:#ffd166;--text:#e2eaf7;--muted:#7a99bb;--border:#1c3552;--radius:14px}
+header{width:100%;background:linear-gradient(135deg,#0b1929 0%,#0a4a70 50%,#006494 100%);padding:24px 20px 20px;text-align:center;border-bottom:3px solid var(--accent)}
+.pill{display:inline-block;background:rgba(0,180,216,.18);border:1px solid var(--accent);color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.1em;padding:4px 14px;border-radius:99px;margin-bottom:10px;text-transform:uppercase}
+header h1{font-size:1.6rem;font-weight:700;color:#fff;line-height:1.2}
+header p{font-size:.88rem;color:var(--muted);margin-top:5px}
+.hero{width:180px;margin:12px auto 0;display:block}
+.progress-bar{width:100%;height:5px;background:var(--surface)}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .45s ease;border-radius:0 3px 3px 0}
+.screen{display:none;width:100%;max-width:680px;padding:18px 14px}
+.screen.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px;margin-bottom:14px}
+.card h2{font-size:1rem;font-weight:600;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sect-list{list-style:none}
+.sect-list li{padding:9px 12px;border-radius:8px;margin-bottom:6px;background:var(--card);border:1px solid var(--border);font-size:.88rem;display:flex;align-items:center;gap:10px}
+.sect-list li::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.name-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.name-row input{flex:1;min-width:130px;background:var(--card);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:10px 13px;font-size:.92rem;font-family:inherit;outline:none;transition:border .2s}
+.name-row input:focus{border-color:var(--accent)}
+.name-row input::placeholder{color:var(--muted)}
+#btn-start{background:var(--accent2);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:.92rem;font-weight:700;cursor:pointer;transition:background .2s;flex-shrink:0}
+#btn-start:hover{background:var(--accent)}
+.err{color:var(--wrong);font-size:.8rem;margin-top:6px;display:none}
+.q-meta{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:var(--muted);margin-bottom:9px}
+.badge{background:var(--card);border:1px solid var(--border);padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 18px;margin-bottom:12px}
+.qtext{font-size:1rem;line-height:1.6;color:var(--text);font-weight:500}
+.qtext em{color:var(--warn);font-style:normal;font-weight:700;font-size:1.05em}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.obtn{background:var(--card);border:2px solid var(--border);border-radius:10px;padding:11px 14px;text-align:left;color:var(--text);font-size:.92rem;font-family:inherit;cursor:pointer;transition:border .15s,background .15s;display:flex;align-items:center;gap:11px}
+.ltr{width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;transition:background .15s}
+.obtn:hover:not(:disabled){border-color:var(--accent);background:rgba(0,180,216,.08)}
+.obtn.correct{border-color:var(--correct)!important;background:rgba(0,196,122,.1)}
+.obtn.correct .ltr{background:var(--correct);color:#000}
+.obtn.wrong{border-color:var(--wrong)!important;background:rgba(230,57,70,.1)}
+.obtn.wrong .ltr{background:var(--wrong);color:#fff}
+.obtn:disabled{cursor:default}
+.fb{border-radius:10px;padding:12px 15px;font-size:.88rem;line-height:1.5;margin-top:4px;display:none}
+.fb.show{display:block}
+.fb.ok{background:rgba(0,196,122,.1);border:1px solid var(--correct);color:#90eec9}
+.fb.ko{background:rgba(230,57,70,.1);border:1px solid var(--wrong);color:#f9bfc4}
+.fb strong{display:block;font-size:.83rem;margin-bottom:3px}
+#btn-next{width:100%;background:var(--accent2);color:#fff;border:none;border-radius:10px;padding:12px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:10px;display:none;transition:background .2s}
+#btn-next:hover{background:var(--accent)}
+.ring-wrap{width:120px;height:120px;margin:0 auto 16px;position:relative;display:flex;align-items:center;justify-content:center}
+.ring-wrap svg{position:absolute;top:0;left:0;transform:rotate(-90deg)}
+.ring-inner{text-align:center;z-index:1}
+.ring-pct{font-size:1.9rem;font-weight:700;color:var(--accent);line-height:1}
+.ring-frac{font-size:.7rem;color:var(--muted)}
+.res-name{text-align:center;font-size:1.05rem;font-weight:600;margin-bottom:3px}
+.res-msg{text-align:center;font-size:.85rem;color:var(--muted);margin-bottom:16px}
+.tgrid{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.trow{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
+.trow-top{display:flex;justify-content:space-between;margin-bottom:5px}
+.trow-label{font-size:.86rem}
+.trow-score{font-size:.86rem;font-weight:700;color:var(--accent)}
+.tbar{height:4px;background:var(--border);border-radius:99px}
+.tbar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .7s ease}
+.btn-email{width:100%;background:var(--accent2);color:#fff;border:none;border-radius:10px;padding:12px;font-size:.93rem;font-weight:700;cursor:pointer;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .2s}
+.btn-email:hover{background:var(--accent)}
+.btn-retry{width:100%;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:11px;font-size:.88rem;cursor:pointer;margin-top:7px}
+.btn-retry:hover{border-color:var(--accent);color:var(--accent)}
+.mention{text-align:center;font-size:.76rem;color:var(--muted);margin-top:9px}
+.detail-head{font-size:.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:16px 0 8px}
+.detail-row{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-bottom:5px;display:flex;gap:10px;align-items:flex-start}
+.det-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.det-q{font-size:.82rem;color:var(--muted);margin-bottom:2px}
+.det-ans{font-size:.84rem;font-weight:600}
+.det-ans.ok{color:var(--correct)}
+.det-ans.ko{color:var(--wrong)}
+@media(max-width:480px){header h1{font-size:1.25rem}.qtext{font-size:.94rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="pill">🏥 Grammaire · Santé</div>
+  <h1>Démonstratifs &amp; Interrogatifs</h1>
+  <p>Niveau A2-B1 · Prise de RDV · Consultation · Pharmacie</p>
+  <img class="hero" src="data:image/webp;base64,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" alt="Illustration santé">
+</header>
+<div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+
+<!-- HOME -->
+<div class="screen active" id="s-home">
+  <div class="card" style="margin-top:18px">
+    <h2>📋 Contenu du quiz</h2>
+    <ul class="sect-list" id="sect-list"></ul>
+  </div>
+  <div class="card">
+    <h2>✏️ Vos informations</h2>
+    <div class="name-row">
+      <input type="text" id="inp-p" placeholder="Prénom" autocomplete="given-name">
+      <input type="text" id="inp-n" placeholder="Nom" autocomplete="family-name">
+      <button id="btn-start">Commencer &#8594;</button>
+    </div>
+    <div class="err" id="name-err">Merci de saisir votre prénom et votre nom.</div>
+  </div>
+  <p style="font-size:.78rem;color:var(--muted);text-align:center;padding-bottom:8px">
+    20 questions &#183; Feedback immédiat &#183; Résultats envoyés à r.fabbri@fjt-tarbes.fr
+  </p>
+</div>
+
+<!-- QUESTION -->
+<div class="screen" id="s-question">
+  <div class="q-meta">
+    <span class="badge" id="q-badge"></span>
+    <span id="q-counter"></span>
+  </div>
+  <div class="qcard">
+    <p class="qtext" id="q-text"></p>
+    <div class="opts" id="q-opts"></div>
+  </div>
+  <div class="fb" id="fb"></div>
+  <button id="btn-next">Continuer &#8594;</button>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="s-results">
+  <div class="card" style="margin-top:18px">
+    <div class="ring-wrap">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#1c3552" stroke-width="10"/>
+        <circle id="ring" cx="60" cy="60" r="50" fill="none" stroke="#00b4d8"
+                stroke-width="10" stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"/>
+      </svg>
+      <div class="ring-inner">
+        <div class="ring-pct" id="r-pct">0%</div>
+        <div class="ring-frac" id="r-frac">0/20</div>
+      </div>
+    </div>
+    <p class="res-name" id="r-name"></p>
+    <p class="res-msg"  id="r-msg"></p>
+    <div class="tgrid" id="tgrid"></div>
+    <button class="btn-email" id="btn-email">&#128231; Envoyer les résultats au formateur</button>
+    <button class="btn-retry" onclick="location.reload()">&#8634; Recommencer le quiz</button>
+    <p class="mention">Résultats envoyés à : r.fabbri@fjt-tarbes.fr</p>
+    <p class="detail-head">Détail des réponses</p>
+    <div id="detail"></div>
+  </div>
+</div>
+
+<script>
+var QS=[{"q":"La secrétaire dit : « ___ rendez-vous est annulé. Pouvez-vous rappeler demain ? »","o":["Cette","Ces","Ce","Cet"],"a":2,"e":"Devant un nom masculin singulier commençant par une consonne, on utilise « ce » : ce rendez-vous."},{"q":"Le médecin explique : « Prenez ___ comprimé deux fois par jour, matin et soir. »","o":["ce","cette","ces","cet"],"a":0,"e":"« Comprimé » est masculin singulier (consonne) → ce comprimé."},{"q":"À la pharmacie : « ___ ordonnance est valable trois mois. »","o":["Ce","Ces","Cette","Cet"],"a":2,"e":"« Ordonnance » est féminin singulier → cette ordonnance."},{"q":"Le médecin demande : « Depuis quand avez-vous ___ douleurs dans le dos ? »","o":["ce","cette","cet","ces"],"a":3,"e":"« Douleurs » est pluriel → ces douleurs (pluriel pour masculin et féminin)."},{"q":"L'infirmière dit : « Montrez-moi ___ bras, s'il vous plaît. »","o":["cette","ce","ces","cet"],"a":1,"e":"« Bras » est masculin singulier (consonne) → ce bras."},{"q":"Le patient dit : « Je dois aller à ___ hôpital pour ma radio. »","o":["cet","ce","cette","ces"],"a":0,"e":"Devant un nom masculin singulier commençant par une voyelle ou un h muet → cet hôpital."},{"q":"La pharmacienne prévient : « ___ médicaments ne doivent pas être pris ensemble. »","o":["Ce","Ces","Cette","Cet"],"a":1,"e":"« Médicaments » est masculin pluriel → ces médicaments."},{"q":"Il y a deux pharmacies dans la rue. Je préfère ___ qui est la plus proche du cabinet médical.","o":["ceux","celui","celle","cela"],"a":2,"e":"On remplace « pharmacie » (féminin singulier) → pronom démonstratif féminin singulier : celle."},{"q":"Le médecin propose deux traitements. « Lequel choisir : ___ du comprimé ou ___ du sirop ? »","o":["celle","ceux","celles","celui"],"a":3,"e":"On remplace « traitement » (masculin singulier) → celui. Ex : celui du comprimé."},{"q":"Le docteur dit : « Vous avez deux résultats d'analyse. ___ de la semaine dernière sont normaux. »","o":["Celui","Ceux","Celle","Celles"],"a":1,"e":"On remplace « résultats » (masculin pluriel) → pronom démonstratif masculin pluriel : ceux."},{"q":"La patiente dit à l'infirmière : « ___ fait vraiment mal depuis ce matin. »","o":["Ceux","Celui","Ça","Celle"],"a":2,"e":"« Ça » (ou cela) est le pronom neutre pour désigner une sensation ou une situation de façon générale."},{"q":"Il y a deux médecins disponibles. La secrétaire demande : « ___ des deux préférez-vous consulter ? »","o":["Lequel","Laquelle","Lesquels","Lesquelles"],"a":0,"e":"On pose une question de choix sur un nom masculin singulier (médecin) → pronom interrogatif : lequel."},{"q":"___ est votre médecin traitant ?","o":["Que","Qui","Quand","Comment"],"a":1,"e":"Pour demander l'identité d'une personne, on utilise « qui » : Qui est votre médecin traitant ?"},{"q":"L'infirmière demande : « ___ vous fait mal exactement ? Montrez-moi l'endroit. »","o":["Qui est-ce que","Quand","Pourquoi","Qu'est-ce qui"],"a":3,"e":"Pour demander la cause d'une douleur (chose sujet), on utilise « qu'est-ce qui » : Qu'est-ce qui vous fait mal ?"},{"q":"Le secrétariat demande : « ___ avez-vous besoin de ce rendez-vous urgent ? »","o":["Pourquoi","Où","Quand","Comment"],"a":0,"e":"Pour demander la raison, on utilise « pourquoi » : Pourquoi avez-vous besoin de ce rendez-vous ?"},{"q":"Le médecin demande : « ___ prenez-vous ce médicament — avant ou après le repas ? »","o":["Quand","Comment","Pourquoi","Qui"],"a":1,"e":"Pour demander la manière, on utilise « comment » : Comment prenez-vous ce médicament ?"},{"q":"La patiente cherche : « ___ est la pharmacie la plus proche, s'il vous plaît ? »","o":["Quand","Comment","Pourquoi","Où"],"a":3,"e":"Pour demander un lieu, on utilise « où » : Où est la pharmacie ?"},{"q":"La secrétaire téléphone : « ___ êtes-vous disponible — mardi ou jeudi ? »","o":["Quand","Où","Pourquoi","Comment"],"a":0,"e":"Pour demander un moment dans le temps, on utilise « quand » : Quand êtes-vous disponible ?"},{"q":"Le médecin demande : « ___ médicament prenez-vous le matin pour votre tension ? »","o":["Quelle","Quels","Quel","Quelles"],"a":2,"e":"« Médicament » est masculin singulier → adjectif interrogatif masculin singulier : quel."},{"q":"La pharmacienne demande : « ___ est votre date de naissance pour vérifier votre dossier ? »","o":["Quel","Quels","Quelles","Quelle"],"a":3,"e":"« Date » est féminin singulier → adjectif interrogatif féminin singulier : quelle."}];
+var SECTS=[{"label":"Adjectifs démonstratifs","range":[0,7]},{"label":"Pronoms démonstratifs","range":[7,12]},{"label":"Mots interrogatifs","range":[12,20]}];
+var EMAIL="r.fabbri@fjt-tarbes.fr";
+
+var cur=0, score=0, answered=false;
+var prenom='', nom='';
+var userAns=[];
+var perSect=SECTS.map(function(){return{ok:0,tot:0};});
+
+function sectOf(i){
+  for(var s=0;s<SECTS.length;s++){if(i>=SECTS[s].range[0]&&i<SECTS[s].range[1])return s;}
+  return 0;
+}
+
+(function(){
+  var ul=document.getElementById('sect-list');
+  SECTS.forEach(function(s){
+    var n=s.range[1]-s.range[0];
+    var li=document.createElement('li');
+    li.textContent=s.label+' ('+n+' questions)';
+    ul.appendChild(li);
+  });
+})();
+
+document.getElementById('btn-start').addEventListener('click',function(){
+  prenom=document.getElementById('inp-p').value.trim();
+  nom=document.getElementById('inp-n').value.trim();
+  var err=document.getElementById('name-err');
+  if(!prenom||!nom){err.style.display='block';return;}
+  err.style.display='none';
+  show('s-question');
+  loadQ();
+});
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+}
+
+function loadQ(){
+  if(cur>=20){showResults();return;}
+  answered=false;
+  var q=QS[cur];
+  var si=sectOf(cur);
+  document.getElementById('prog').style.width=((cur/20)*100)+'%';
+  document.getElementById('q-badge').textContent=SECTS[si].label;
+  document.getElementById('q-counter').textContent='Question '+(cur+1)+' / 20';
+  document.getElementById('q-text').innerHTML=q.q.replace(/___/g,'<em>___</em>');
+  var opts=document.getElementById('q-opts');
+  opts.innerHTML='';
+  ['A','B','C','D'].forEach(function(l,i){
+    var b=document.createElement('button');
+    b.className='obtn';
+    b.innerHTML='<span class="ltr">'+l+'</span><span>'+q.o[i]+'</span>';
+    b.addEventListener('click',function(){answer(i);});
+    opts.appendChild(b);
+  });
+  document.getElementById('fb').className='fb';
+  document.getElementById('fb').innerHTML='';
+  document.getElementById('btn-next').style.display='none';
+}
+
+function answer(chosen){
+  if(answered)return;
+  answered=true;
+  var q=QS[cur];
+  var si=sectOf(cur);
+  var btns=document.querySelectorAll('.obtn');
+  btns.forEach(function(b){b.disabled=true;});
+  perSect[si].tot++;
+  var ok=(chosen===q.a);
+  if(ok){score++;perSect[si].ok++;}
+  userAns.push({qi:cur,chosen:chosen,ok:ok});
+  btns[chosen].classList.add(ok?'correct':'wrong');
+  if(!ok){btns[q.a].classList.add('correct');}
+  var fb=document.getElementById('fb');
+  var msgOk='<strong>\u2705 Bonne r\u00e9ponse\u00a0!</strong>';
+  var msgKo='<strong>\u274c Bonne r\u00e9ponse\u00a0: '+q.o[q.a]+'</strong>';
+  fb.className='fb show '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?msgOk:msgKo)+q.e;
+  document.getElementById('btn-next').style.display='block';
+}
+
+document.getElementById('btn-next').addEventListener('click',function(){cur++;loadQ();});
+
+function showResults(){
+  show('s-results');
+  document.getElementById('prog').style.width='100%';
+  var pct=Math.round(score/20*100);
+  document.getElementById('r-pct').textContent=pct+'%';
+  document.getElementById('r-frac').textContent=score+'/20';
+  setTimeout(function(){
+    var ring=document.getElementById('ring');
+    ring.style.transition='stroke-dashoffset 1s ease';
+    ring.style.strokeDashoffset=String(314*(1-pct/100));
+  },100);
+  document.getElementById('r-name').textContent=prenom+' '+nom;
+  var msg=pct>=80?'Excellent travail ! \uD83C\uDF89':pct>=60?'Bien\u00a0! Continuez vos efforts. \uD83D\uDC4D':'Continuez \u00e0 pratiquer. Vous progressez\u00a0! \uD83D\uDCAA';
+  document.getElementById('r-msg').textContent=msg;
+  var tg=document.getElementById('tgrid');
+  tg.innerHTML='';
+  SECTS.forEach(function(s,i){
+    var ok=perSect[i].ok,tot=perSect[i].tot,p=tot?Math.round(ok/tot*100):0;
+    var d=document.createElement('div');
+    d.className='trow';
+    d.innerHTML='<div class="trow-top"><span class="trow-label">'+s.label+'</span><span class="trow-score">'+ok+'/'+tot+' ('+p+'%)</span></div><div class="tbar"><div class="tbar-fill" style="width:'+p+'%"></div></div>';
+    tg.appendChild(d);
+  });
+  var det=document.getElementById('detail');
+  det.innerHTML='';
+  userAns.forEach(function(a){
+    var q=QS[a.qi];
+    var icon=a.ok?'\u2705':'\u274c';
+    var ansText=a.ok?q.o[a.a]:q.o[a.chosen]+' \u2192 correct\u00a0: '+q.o[a.a];
+    var cls=a.ok?'ok':'ko';
+    var div=document.createElement('div');
+    div.className='detail-row';
+    div.innerHTML='<span class="det-icon">'+icon+'</span><div><div class="det-q">Q'+(a.qi+1)+'. '+q.q.replace(/___/g,'___')+'</div><div class="det-ans '+cls+'">'+ansText+'</div></div>';
+    det.appendChild(div);
+  });
+  document.getElementById('btn-email').addEventListener('click',function(){
+    var subj='[Quiz Sant\u00e9 A2/B1] '+prenom+' '+nom+' \u2013 '+score+'/20 ('+pct+'%)';
+    var lines=[
+      'Quiz : D\u00e9monstratifs & Interrogatifs \u2013 Sant\u00e9 (A2-B1)',
+      'Stagiaire : '+prenom+' '+nom,
+      'Score global : '+score+'/20 ('+pct+'%)',
+      ''
+    ];
+    SECTS.forEach(function(s,i){lines.push(s.label+' : '+perSect[i].ok+'/'+perSect[i].tot);});
+    lines.push('','D\u00e9tail des r\u00e9ponses :');
+    userAns.forEach(function(a){
+      var q=QS[a.qi];
+      var st=a.ok?'\u2713':'\u2717';
+      var rep=a.ok?q.o[a.a]:'Choisi : '+q.o[a.chosen]+' | Correct : '+q.o[a.a];
+      lines.push(st+' Q'+(a.qi+1)+'. '+q.q.substring(0,60)+'... \u2192 '+rep);
+    });
+    window.location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(lines.join('\n'));
+  });
+}
+</script>
+</body>
+</html>
